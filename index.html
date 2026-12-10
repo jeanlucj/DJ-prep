@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>DJ Prep</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>DJ Prep</h1>
+    <span id="sync-badge" class="badge" hidden></span>
+  </header>
+
+  <main>
+    <!-- NOW PLAYING -->
+    <section id="view-now" class="view active" aria-label="Now playing">
+      <div id="now-empty" class="empty">
+        <p id="now-empty-msg">Nothing playing right now.</p>
+        <button id="btn-refresh" class="secondary">Refresh</button>
+      </div>
+
+      <div id="now-card" class="card" hidden>
+        <div id="next-banner" class="next-banner" hidden>
+          <span>Now playing: <b id="next-title"></b></span>
+          <button id="btn-switch" class="link">Switch</button>
+        </div>
+        <div class="track">
+          <img id="art" class="art" alt="" width="64" height="64">
+          <div class="meta">
+            <div id="title" class="title"></div>
+            <div id="artist" class="artist"></div>
+            <div id="album" class="album"></div>
+            <div id="status" class="status"></div>
+          </div>
+        </div>
+        <div id="previous" class="previous" hidden></div>
+
+        <div class="slider-block" data-key="speed">
+          <div class="slider-head"><span>Speed</span><span class="slider-val">–</span></div>
+          <input type="range" min="0" max="100" step="1" value="50" class="slider unset" aria-label="Speed, slow to fast">
+          <div class="slider-ends"><span>slow</span><span>fast</span></div>
+        </div>
+
+        <div class="slider-block" data-key="intensity">
+          <div class="slider-head"><span>Intensity</span><span class="slider-val">–</span></div>
+          <input type="range" min="0" max="100" step="1" value="50" class="slider unset" aria-label="Intensity, mellow to intense">
+          <div class="slider-ends"><span>mellow</span><span>intense</span></div>
+        </div>
+
+        <div class="slider-block" data-key="windup">
+          <div class="slider-head"><span>Wind down / up</span><span class="slider-val">–</span></div>
+          <input type="range" min="0" max="100" step="1" value="50" class="slider unset" aria-label="Wind down to wind up">
+          <div class="slider-ends"><span>wind down</span><span>wind up</span></div>
+        </div>
+
+        <div class="slider-block transition" data-key="transition">
+          <div class="slider-head">
+            <span>Transition</span>
+            <span class="head-right">
+              <span class="slider-val">–</span>
+              <button id="btn-na" type="button" class="na" aria-pressed="false">NA</button>
+            </span>
+          </div>
+          <div id="prev-track" class="prev-track"></div>
+          <input type="range" min="0" max="100" step="1" value="50" class="slider unset" aria-label="Transition from previous song, bad to good">
+          <div class="slider-ends"><span>bad</span><span>good</span></div>
+        </div>
+
+        <details class="note">
+          <summary>Add a note</summary>
+          <textarea id="note" rows="2" placeholder="Optional"></textarea>
+        </details>
+
+        <button id="btn-save" class="primary" disabled>Save rating</button>
+        <p id="save-hint" class="sub center"></p>
+      </div>
+    </section>
+
+    <!-- RECENTLY PLAYED -->
+    <section id="view-recent" class="view" aria-label="Recently played">
+      <p class="sub">Tap a track to rate it after it has finished. Spotify only lists tracks that played to the end.</p>
+      <ul id="recent-list" class="list"></ul>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view" aria-label="My ratings">
+      <div id="history-stats" class="sub"></div>
+      <div class="row">
+        <button id="btn-export-csv" class="secondary">Export CSV</button>
+        <button id="btn-export-json" class="secondary">Backup JSON</button>
+        <label class="secondary filebtn">Restore JSON<input id="file-import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <ul id="history-list" class="list"></ul>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <h2>Spotify</h2>
+      <label class="field">Client ID
+        <input id="client-id" type="text" autocomplete="off" spellcheck="false" placeholder="From developer.spotify.com/dashboard">
+      </label>
+      <div class="field">Redirect URI (paste this into your Spotify app settings)
+        <div class="copyrow"><code id="redirect-uri"></code><button id="btn-copy-redirect" class="secondary small">Copy</button></div>
+      </div>
+      <div class="row">
+        <button id="btn-connect" class="primary">Connect Spotify</button>
+        <button id="btn-disconnect" class="secondary" hidden>Disconnect</button>
+      </div>
+      <p id="auth-status" class="sub"></p>
+
+      <h2>Rating</h2>
+      <label class="check"><input id="show-previous" type="checkbox"> Show my earlier ratings of the same track</label>
+
+      <h2>Google Sheet sync (optional)</h2>
+      <p class="sub">Paste the web-app URL of the Apps Script in <code>google-sheet/Code.gs</code>. Every rating is also written to the sheet.</p>
+      <label class="field">Apps Script URL
+        <input id="sheet-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      </label>
+      <div class="row">
+        <button id="btn-sync" class="secondary">Sync now</button>
+        <span id="sync-status" class="sub"></span>
+      </div>
+
+      <h2>Storage</h2>
+      <p id="storage-status" class="sub"></p>
+      <p class="sub small">Version <span id="app-version"></span></p>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="now" class="active">Now</button>
+    <button role="tab" data-view="recent">Recent</button>
+    <button role="tab" data-view="history">My ratings</button>
+    <button role="tab" data-view="settings">Settings</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
