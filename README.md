@@ -13,6 +13,8 @@ A slider counts as rated only once you've touched it (an untouched slider shows 
 
 It's a static web app (HTML, CSS and JavaScript, with no server), hosted free on GitHub Pages. You can install it on your Android home screen.
 
+> **Listening offline?** The web app needs an internet connection, because it asks Spotify's servers what's playing. The native Android app in [`android/`](android/README.md) works offline, logs every song change (including skips), and saves ratings in the same format. Install it from the [Releases page](https://github.com/jeanlucj/DJ-prep/releases/latest).
+
 ## How the previous song is found
 
 The app reads Spotify's play history (`/me/player/recently-played`) and takes the most recent track that finished before the current one started. The history has some quirks:
