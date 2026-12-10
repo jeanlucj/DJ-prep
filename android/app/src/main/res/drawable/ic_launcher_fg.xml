@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same design as icons/icon.svg: rising bars and a music note. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateY="10">
+        <path android:fillColor="#3DDC84" android:pathData="M136,300h48v76h-48z" />
+        <path android:fillColor="#3DDC84" android:pathData="M200,250h48v126h-48z" />
+        <path android:fillColor="#3DDC84" android:pathData="M264,196h48v180h-48z" />
+        <path android:fillColor="#3DDC84" android:pathData="M328,136h48v240h-48z" />
+        <path android:fillColor="#F2F2F2" android:pathData="M126,196a32,24 0,1 0,64 0a32,24 0,1 0,-64 0z" />
+        <path android:fillColor="#F2F2F2" android:pathData="M174,92h14v104h-14z" />
+        <path android:fillColor="#F2F2F2" android:pathData="M188,92c18,10 40,22 36,54c-6,-18 -20,-24 -36,-26z" />
+    </group>
+</vector>
