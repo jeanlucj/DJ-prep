@@ -116,11 +116,19 @@ class MediaListenerService : NotificationListenerService() {
     private fun handleState(s: PlaybackState?) {
         if (s == null) return
         val playing = s.state == PlaybackState.STATE_PLAYING
-        var pos = s.position
-        if (playing && s.lastPositionUpdateTime > 0L) {
+        // Spotify passes through buffering/connecting/skipping states whose position is often a
+        // placeholder 0 or "unknown" (-1); don't trust it, or a mid-song blip looks like a restart.
+        val transient = s.state == PlaybackState.STATE_BUFFERING ||
+            s.state == PlaybackState.STATE_CONNECTING ||
+            s.state == PlaybackState.STATE_SKIPPING_TO_NEXT ||
+            s.state == PlaybackState.STATE_SKIPPING_TO_PREVIOUS ||
+            s.state == PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM ||
+            s.state == PlaybackState.STATE_NONE
+        var pos = if (transient || s.position < 0L) -1L else s.position
+        if (pos >= 0L && playing && s.lastPositionUpdateTime > 0L) {
             pos += ((SystemClock.elapsedRealtime() - s.lastPositionUpdateTime) * s.playbackSpeed).toLong()
         }
-        PlayTracker.onPlayback(applicationContext, playing, maxOf(pos, 0L))
+        PlayTracker.onPlayback(applicationContext, playing, pos)
     }
 
     companion object {
